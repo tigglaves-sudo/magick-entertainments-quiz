@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Big Screen | Magick Entertainments</title><link rel="stylesheet" href="/style.css"></head><body><main class="screen"><header class="topbar"><div class="brand">MAGICK <span>ENTERTAINMENTS</span></div><div class="pill" id="code">WAITING FOR QUIZ</div></header><section class="screen-main" id="main"><div class="spark">✦</div><h1 style="color:var(--gold)">QUIZ NIGHT</h1><h2>Get your phones ready!</h2><p class="muted">Ask your quizmaster to create a game and display the joining code.</p></section><footer class="screen-foot">MAGICK ENTERTAINMENTS • THE SHOW STARTS HERE</footer></main>
+<script src="/socket.io/socket.io.js"></script><script src="/client.js"></script><script>
+const $=s=>document.querySelector(s);let lastQuestion=-1;
+document.addEventListener("quizstate",e=>{let s=e.detail;$("#code").textContent=s.code?"JOIN CODE "+s.code:"WAITING FOR QUIZ";let m=$("#main");
+if(s.status==="lobby"){m.innerHTML=`<div class="spark">✦</div><h1 style="color:var(--gold)">${esc(s.title)}</h1><h2>JOIN THE QUIZ</h2><div class="stat" style="font-size:clamp(55px,10vw,110px)">${s.code||"------"}</div><p class="muted">Open the player page on your phone and enter this code.</p><h3>${s.players.length} PLAYERS JOINED</h3>`}
+else if(s.status==="question"||s.status==="paused"||s.status==="revealed"){let q=s.question;if(!q)return;m.innerHTML=`<div class="pill">QUESTION ${s.questionIndex+1}</div><h1 class="screen-question">${esc(q.text)}</h1><div class="screen-options">${q.options.map((o,i)=>`<div>${"ABCD"[i]}. ${esc(o)}</div>`).join("")}</div>${s.status==="paused"?'<h2>PAUSED</h2>':s.status==="revealed"?`<h2 style="color:var(--green)">CORRECT ANSWER: ${esc(q.correct)}</h2>`:`<div class="timer" id="timer">GOOD LUCK!</div>`}`}
+else if(s.status==="finished"){let sorted=[...s.players].sort((a,b)=>b.score-a.score);m.innerHTML=`<div class="spark">✦</div><h1 style="color:var(--gold)">FINAL LEADERBOARD</h1>${sorted.map((p,i)=>`<div class="scoreline">${i+1}. ${esc(p.name)} <b style="color:var(--gold)">${p.score} PTS</b></div>`).join("")}<h2>THANK YOU FOR PLAYING!</h2>`}
+});
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+setInterval(()=>{const t=$("#timer");if(t && currentState && currentState.timerEndsAt){const left=Math.max(0,Math.ceil((currentState.timerEndsAt-Date.now())/1000));t.textContent=left+"s";}},200);
+</script></body></html>
